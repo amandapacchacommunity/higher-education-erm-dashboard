@@ -4,51 +4,59 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RCSA Register</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body data-page="register">
-  <header class="sub-hero">
+  <div id="collage" class="collage" aria-hidden="true"></div>
+  <header class="hero compact">
     <div class="container">
-      <p class="eyebrow">RCSA Register</p>
-      <h1>Risk & Control Self-Assessment Register</h1>
-      <nav class="nav">
-        <a href="index.html" class="nav-link">Executive Summary</a>
-        <a href="register.html" class="nav-link active">RCSA Register</a>
-        <a href="framework.html" class="nav-link">Framework Mapping</a>
-        <a href="forecast.html" class="nav-link">Scenario Forecasting</a>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="kicker">RCSA register</p>
+          <h1>Risk &amp; Control Self-Assessment Register</h1>
+          <p class="hero-lede">Filter, search, and sort every risk-control pair. Hover a risk name for its full record; hover any underlined term for a definition.</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Dashboard pages">
+        <a href="index.html" class="nav-link">Executive summary</a>
+        <a href="register.html" class="nav-link active" aria-current="page">RCSA register</a>
+        <a href="framework.html" class="nav-link">Framework mapping</a>
+        <a href="forecast.html" class="nav-link">Scenario forecasting</a>
       </nav>
     </div>
   </header>
 
   <main class="container main-content">
-    <section class="panel">
+    <section class="panel" aria-label="Filters">
       <div class="filter-grid">
         <div class="filter-row">
           <label for="departmentFilter">Department</label>
-          <select id="departmentFilter">
-            <option value="All">All Departments</option>
-          </select>
+          <select id="departmentFilter"><option value="All">All departments</option></select>
         </div>
-
         <div class="filter-row">
-          <label for="cosoFilter">COSO Component</label>
-          <select id="cosoFilter">
-            <option value="All">All Components</option>
-          </select>
+          <label for="cosoFilter">COSO component</label>
+          <select id="cosoFilter"><option value="All">All components</option></select>
         </div>
-
         <div class="filter-row">
-          <label for="riskTypeFilter">Risk Category</label>
-          <select id="riskTypeFilter">
-            <option value="All">All Categories</option>
+          <label for="riskTypeFilter">Risk category</label>
+          <select id="riskTypeFilter"><option value="All">All categories</option></select>
+        </div>
+        <div class="filter-row">
+          <label for="bandFilter">Residual band</label>
+          <select id="bandFilter">
+            <option value="All">All bands</option>
+            <option>High</option><option>Moderate</option><option>Low</option>
           </select>
         </div>
-
         <div class="filter-row">
           <label for="searchBox">Search</label>
-          <input id="searchBox" type="search" placeholder="Search risk, control, owner..." />
+          <input id="searchBox" type="search" placeholder="Risk, control, owner…" />
         </div>
       </div>
+      <p class="result-count" id="resultCount" aria-live="polite"></p>
     </section>
 
     <section class="panel">
@@ -56,25 +64,27 @@
         <table id="rcsaTable">
           <thead>
             <tr>
-              <th>Department</th>
-              <th>Risk Category</th>
+              <th aria-sort="none"><button data-key="id">ID</button></th>
+              <th aria-sort="none"><button data-key="department">Department</button></th>
+              <th aria-sort="none"><button data-key="risk_category">Category</button></th>
               <th>Risk</th>
               <th>Control</th>
-              <th>Impact</th>
-              <th>Likelihood</th>
-              <th>Inherent Risk</th>
-              <th>Control Effectiveness</th>
-              <th>Residual Risk</th>
-              <th>COSO Component</th>
-              <th>COSO Principle</th>
-              <th>ISO Stage</th>
+              <th class="num" aria-sort="none"><button data-key="impact">Impact</button></th>
+              <th class="num" aria-sort="none"><button data-key="likelihood">Likelihood</button></th>
+              <th class="num" aria-sort="none"><button data-key="inherent">Inherent</button></th>
+              <th class="num" aria-sort="none"><button data-key="control_effectiveness">Control</button></th>
+              <th aria-sort="descending"><button data-key="residual">Residual</button></th>
+              <th aria-sort="none"><button data-key="coso_component">COSO component</button></th>
+              <th>Principle</th>
+              <th aria-sort="none"><button data-key="iso_stage">ISO stage</button></th>
               <th>Owner</th>
-              <th>Status</th>
+              <th aria-sort="none"><button data-key="status">Status</button></th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
+      <p class="muted" style="margin:12px 0 0">Inherent = impact × likelihood (1–25). Residual = inherent × (1 − control rating ÷ 5), minimum 1. Bands: High ≥ 10, Moderate 5–9, Low ≤ 4.</p>
     </section>
   </main>
 

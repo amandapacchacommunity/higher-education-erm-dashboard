@@ -4,18 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Scenario Forecasting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body data-page="forecast">
-  <header class="sub-hero">
+  <div id="collage" class="collage" aria-hidden="true"></div>
+  <header class="hero compact">
     <div class="container">
-      <p class="eyebrow">Scenario Forecasting</p>
-      <h1>Risk Scenario and Control Sensitivity Dashboard</h1>
-      <nav class="nav">
-        <a href="index.html" class="nav-link">Executive Summary</a>
-        <a href="register.html" class="nav-link">RCSA Register</a>
-        <a href="framework.html" class="nav-link">Framework Mapping</a>
-        <a href="forecast.html" class="nav-link active">Scenario Forecasting</a>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="kicker">Scenario forecasting</p>
+          <h1>Risk Scenario and Control Sensitivity</h1>
+          <p class="hero-lede">Stress the register under budget, incident, and compliance pressure.</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Dashboard pages">
+        <a href="index.html" class="nav-link">Executive summary</a>
+        <a href="register.html" class="nav-link">RCSA register</a>
+        <a href="framework.html" class="nav-link">Framework mapping</a>
+        <a href="forecast.html" class="nav-link active" aria-current="page">Scenario forecasting</a>
       </nav>
     </div>
   </header>
@@ -23,43 +32,54 @@
   <main class="container main-content">
     <section class="panel">
       <h2>Scenario controls</h2>
-      <p class="muted">
-        Adjust synthetic assumptions to see how control conditions and operating pressures could influence impact and likelihood.
-      </p>
-
+      <p class="panel-sub">Shift operating conditions and see the register re-scored. Every risk is recalculated from its own impact, likelihood, and control rating.</p>
+      <div class="btn-row" id="presets" role="group" aria-label="Scenario presets">
+        <button class="btn" data-preset="baseline">Baseline</button>
+        <button class="btn" data-preset="budget">Budget cut</button>
+        <button class="btn" data-preset="cyber">Incident surge</button>
+        <button class="btn" data-preset="regulatory">New regulation</button>
+        <button class="btn" data-preset="invest">Control investment</button>
+      </div>
       <div class="slider-grid">
         <div class="slider-card">
-          <label for="incidentShift">Incident frequency shift</label>
-          <input type="range" id="incidentShift" min="-15" max="25" value="5" step="1" />
-          <div class="slider-value" id="incidentShiftValue">+5%</div>
+          <label for="incidentShift">Incident frequency</label>
+          <div class="slider-value" id="incidentShiftValue">0%</div>
+          <input type="range" id="incidentShift" min="-15" max="25" value="0" step="1" />
+          <div class="slider-hint">Raises likelihood</div>
         </div>
-
         <div class="slider-card">
-          <label for="controlShift">Control effectiveness shift</label>
-          <input type="range" id="controlShift" min="-20" max="20" value="4" step="1" />
-          <div class="slider-value" id="controlShiftValue">+4%</div>
+          <label for="controlShift">Control effectiveness</label>
+          <div class="slider-value" id="controlShiftValue">0%</div>
+          <input type="range" id="controlShift" min="-20" max="20" value="0" step="1" />
+          <div class="slider-hint">Changes control rating</div>
         </div>
-
         <div class="slider-card">
           <label for="budgetStress">Budget pressure</label>
-          <input type="range" id="budgetStress" min="0" max="25" value="6" step="1" />
-          <div class="slider-value" id="budgetStressValue">+6%</div>
+          <div class="slider-value" id="budgetStressValue">0%</div>
+          <input type="range" id="budgetStress" min="0" max="25" value="0" step="1" />
+          <div class="slider-hint">Raises impact, erodes controls</div>
         </div>
-
         <div class="slider-card">
           <label for="complianceChange">Compliance complexity</label>
-          <input type="range" id="complianceChange" min="-10" max="20" value="3" step="1" />
-          <div class="slider-value" id="complianceChangeValue">+3%</div>
+          <div class="slider-value" id="complianceChangeValue">0%</div>
+          <input type="range" id="complianceChange" min="-10" max="20" value="0" step="1" />
+          <div class="slider-hint">Raises compliance likelihood and impact</div>
         </div>
       </div>
     </section>
 
+    <section class="takeaway" aria-live="polite">
+      <span class="takeaway-dot" aria-hidden="true"></span>
+      <div><p id="forecastSummary"></p></div>
+    </section>
+
     <section class="grid-2">
       <div class="panel">
-        <h2>Scenario summary</h2>
-        <p id="forecastSummary" class="summary-box"></p>
+        <h2>Residual band mix</h2>
+        <p class="panel-sub">Baseline register vs this scenario.</p>
+        <div id="bandCompare" class="compare"></div>
+        <div class="legend" id="forecastLegend"></div>
       </div>
-
       <div class="panel">
         <h2>Scenario metrics</h2>
         <div id="forecastMetrics" class="metric-list"></div>
@@ -67,11 +87,14 @@
     </section>
 
     <section class="panel">
+      <h2>Biggest movers</h2>
+      <p class="panel-sub">Risks whose residual score changes most under this scenario.</p>
+      <div id="movers" class="top-risk-list"></div>
+    </section>
+
+    <section class="panel">
       <h2>Interpretation</h2>
-      <p>
-        This page is not a predictive model. It is a synthetic sensitivity tool that shows how a higher education
-        risk profile might change when operating conditions, controls, and compliance pressure shift.
-      </p>
+      <p style="margin:0">This is a sensitivity tool, not a predictive model. Percent shifts scale each risk's 1–5 ratings (capped at 1 and 5); compliance complexity applies fully to Compliance and Claims risks and at half weight to the rest.</p>
     </section>
   </main>
 

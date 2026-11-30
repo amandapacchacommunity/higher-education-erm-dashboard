@@ -3,75 +3,77 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RCSA | COSO | ISO 31000 Dashboard</title>
+  <title>Higher Ed Risk Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body data-page="home">
+  <div id="collage" class="collage" aria-hidden="true"></div>
   <header class="hero">
     <div class="container">
-      <p class="eyebrow">RCSA | COSO | ISO 31000</p>
-      <h1>Higher Education Risk & Control Dashboard</h1>
-      <p class="hero-subtitle">
-        A synthetic, portfolio-safe demonstration of a Risk & Control Self-Assessment
-        (RCSA) program aligned to COSO and informed by ISO 31000.
-      </p>
-      <p class="hero-note">
-        No real institution, people, vendors, unions, contracts, or incidents are represented.
-      </p>
-
-      <nav class="nav">
-        <a href="index.html" class="nav-link active">Executive Summary</a>
-        <a href="register.html" class="nav-link">RCSA Register</a>
-        <a href="framework.html" class="nav-link">Framework Mapping</a>
-        <a href="forecast.html" class="nav-link">Scenario Forecasting</a>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="kicker">RCSA · COSO · ISO 31000</p>
+          <h1>Higher Education Risk &amp; Control Dashboard</h1>
+          <p class="hero-lede">
+            How a decentralized campus runs Risk &amp; Control Self-Assessment across departments,
+            maps controls to COSO, and keeps an ISO 31000 enterprise risk view.
+          </p>
+          <p class="hero-note">Synthetic, portfolio-safe data. No real institution, people, vendors, unions, contracts, or incidents.</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Dashboard pages">
+        <a href="index.html" class="nav-link active" aria-current="page">Executive summary</a>
+        <a href="register.html" class="nav-link">RCSA register</a>
+        <a href="framework.html" class="nav-link">Framework mapping</a>
+        <a href="forecast.html" class="nav-link">Scenario forecasting</a>
       </nav>
     </div>
   </header>
 
   <main class="container main-content">
-    <section class="panel intro-panel">
-      <h2>What this dashboard demonstrates</h2>
-      <p>
-        This dashboard shows how a decentralized higher education environment could organize
-        its risk and control self-assessment process across departments, map controls to COSO,
-        and maintain an ISO 31000-informed enterprise risk view.
-      </p>
-      <div class="callout">
-        <strong>How to read this:</strong>
-        RCSA is the working method, COSO provides the internal control structure, and ISO 31000
-        provides the enterprise risk management lens.
+    <section class="takeaway" aria-label="Executive takeaway">
+      <span class="takeaway-dot" aria-hidden="true"></span>
+      <div>
+        <p id="executiveSummary">Loading register…</p>
+        <p class="muted">RCSA is the working method, COSO the control structure, ISO 31000 the enterprise risk lens.</p>
       </div>
     </section>
 
-    <section id="kpiGrid" class="kpi-grid"></section>
+    <section id="kpiGrid" class="kpi-grid" aria-label="Key indicators"></section>
 
-    <section class="grid-2">
+    <section class="grid-2 grid-wide">
       <div class="panel">
-        <h2>Residual Risk Overview</h2>
-        <canvas id="residualRiskChart" height="220"></canvas>
+        <h2>Where the risks sit</h2>
+        <p class="panel-sub">Heat map: each chip is one risk at its inherent likelihood × impact; its colour shows the residual band after controls. Hover or tap a chip for the full record.</p>
+        <div id="heatmap" role="img" aria-label="Inherent risk heat map"></div>
+        <div class="legend" id="bandLegend"></div>
       </div>
 
       <div class="panel">
-        <h2>COSO Component Coverage</h2>
-        <canvas id="cosoChart" height="220"></canvas>
+        <h2>Residual risk mix</h2>
+        <p class="panel-sub">Count of risks by residual band, before and after controls.</p>
+        <div id="residualBars" class="bars"></div>
+        <h2 style="margin-top:24px">COSO component coverage</h2>
+        <p class="panel-sub">Risk-control pairs mapped to each of the five components.</p>
+        <div id="cosoBars" class="bars"></div>
       </div>
     </section>
 
     <section class="grid-2">
       <div class="panel">
-        <h2>Top Residual Risks</h2>
+        <h2>Top residual risks</h2>
+        <p class="panel-sub">Inherent → residual score, highest residual first. Hover or tap for detail.</p>
         <div id="topRisks" class="top-risk-list"></div>
       </div>
 
       <div class="panel">
-        <h2>Department Snapshot</h2>
-        <div id="deptSummary" class="metric-list"></div>
+        <h2>Department snapshot</h2>
+        <p class="panel-sub">Average residual score by department; bar colour shows its band.</p>
+        <div id="deptSummary" class="bars"></div>
       </div>
-    </section>
-
-    <section class="panel">
-      <h2>Executive Takeaway</h2>
-      <p id="executiveSummary" class="summary-box"></p>
     </section>
   </main>
 
@@ -81,7 +83,6 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
