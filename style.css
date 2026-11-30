@@ -397,3 +397,84 @@ tbody tr:hover { background: var(--panel-2); }
 .tip-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 8px; padding: 5px 0; border-top: 1px solid #2c1b1a; font-size: .84rem; }
 .tip-row > span { color: #b8a19d; }
 .tip-row b { font-weight: 600; }
+
+/* =====================================================================
+   THEME: PRISM (third reference)
+   VOICE   Quiet, melancholic ground; one vivid event of light moving through it.
+   IDEA    A figure bowing under a prismatic light trail: spectral ribbons hook over at the
+           top and fall straight down; tie-dye mandalas bloom in the "cloth" of the page.
+   COLOUR  Slate ground #a3abb9 → #474f5f (rest) · spectrum #ff3d6e #ff8a3d #ffd23f #3fe08a
+           #3fd0e0 #5b7bff #a46bff · panels = navy suit cloth #171c2b.
+           Bands: High = #ff4d6d · Moderate = #ffb547 · Low = #3fd0e0.
+   ===================================================================== */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #5d6677;
+  --bg: #5d6677;
+  --panel: #171c2b;
+  --panel-2: #20263a;
+  --ink: #eef1f8;
+  --muted: #a9b1c4;
+  --line: #2c3450;
+  --focus: #ffd23f;
+  --high: #ff4d6d;  --high-bg: #4a1626; --high-ink: #ffc2cf;
+  --mod: #ffb547;   --mod-bg: #43311a; --mod-ink: #ffe0b0;
+  --low: #3fd0e0;   --low-bg: #123a44; --low-ink: #b8f1f7;
+  --steel: #8b6bff;
+  --ochre: #ffd23f;
+  --terra: #ff4d6d;
+  --spectrum: linear-gradient(120deg, #ff3d6e, #ff8a3d, #ffd23f, #3fe08a, #3fd0e0, #5b7bff, #a46bff);
+  --shadow: 0 24px 50px -18px rgba(14, 18, 32, 0.75), 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+body { background: linear-gradient(180deg, #a3abb9 0, #8a93a5 520px, #6a7385 55%, #474f5f 100%); }
+[data-stratum="sky"]   { --panel: #171c2b; --panel-2: #20263a; --line: #2c3450; }
+[data-stratum="field"] { --panel: #1a1a2d; --panel-2: #24233c; --line: #34304f; }
+[data-stratum="earth"] { --panel: #1c1828; --panel-2: #272136; --line: #3a2f4a; }
+
+/* Suit-cloth panels with a prismatic edge */
+.panel, .kpi-card, .takeaway {
+  border: 1.5px solid transparent !important;
+  background: linear-gradient(var(--panel), var(--panel)) padding-box, var(--spectrum) border-box !important;
+}
+.takeaway-dot { background: conic-gradient(#ff3d6e, #ffd23f, #3fe08a, #3fd0e0, #5b7bff, #a46bff, #ff3d6e); }
+
+/* Hero: chromatic split on the title, quiet slate around it */
+.hero h1 { color: #fff; text-shadow: -2px 0 rgba(255, 61, 110, .55), 2px 0 rgba(63, 208, 224, .55), 0 10px 30px rgba(20, 24, 40, .35); }
+.kicker { color: #f4f0ff; }
+.hero-lede { color: #f6f7fb; text-shadow: 0 1px 12px rgba(30, 34, 50, .35); }
+.hero-note { color: #e3e7f0; }
+.nav-link { color: #fff; border-color: rgba(255, 255, 255, .5); background: rgba(23, 28, 43, .55); }
+.nav-link:hover { background: rgba(23, 28, 43, .85); }
+.nav-link.active { background: #fff; color: #1a2034; border-color: #fff; }
+.btn.on { background: #ff4d6d; border-color: #ff4d6d; color: #fff; }
+.btn:hover { border-color: #3fd0e0; }
+.chip.band-Low { color: #06222a; }
+.chip.band-Moderate { color: #2a1a00; }
+.zone-low  { background: #13303a; }
+.zone-mod  { background: #3a3018; }
+.zone-high { background: #3d1a28; }
+.zone-crit { background: #561f33; }
+.term { border-bottom-color: #ffd23f; }
+.term:hover, .term:focus-visible { color: #fff3b8; }
+.risk-link { border-bottom-color: rgba(255, 77, 109, .55); }
+.risk-link:hover, .risk-link:focus-visible { color: #ffc2cf; border-bottom-color: #ff4d6d; }
+.top-risk-card[data-risk]:hover, .top-risk-card[data-risk]:focus-visible { border-color: #3fd0e0; }
+.footer { background: #141826; color: #9aa3b8; border-top: 0; position: relative; }
+.footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--spectrum); }
+
+/* Tooltip in the same cloth */
+#tip { background: #151a28; border: 1.5px solid transparent; background: linear-gradient(#151a28, #151a28) padding-box, var(--spectrum) border-box; color: #eef1f8; box-shadow: 0 24px 60px rgba(8, 10, 20, .7); }
+#tip .muted, .tip-math span:first-child, .tip-row > span { color: #a9b1c4; }
+.tip-kicker { color: #ffd23f; }
+.tip-math { background: #1e2436; }
+.tip-total { border-top-color: #2c3450; }
+.tip-total b { color: #ffc2cf; }
+.tip-row { border-top-color: #252c42; }
+.tip-eq, .tip-cut { color: #cfd5e4; }
+.dots i { background: #2c3450; }
+.dots i.on { background: #ff4d6d; }
+.tip-example { background: #14303a; border-color: #1f4c58; color: #d9f7fb; }
+.tip-example span { color: #3fd0e0; }
+.tip-example.real { background: #3a1626; border-color: #5c2238; color: #ffe3ea; }
+.tip-example.real span { color: #ff8aa3; }
+@media (max-width: 720px) { .hero-copy { padding-right: 26px; } }

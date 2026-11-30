@@ -51,12 +51,12 @@
     return out;
   }
 
-  /* ---------- Veins: the page is the specimen ----------
-     Red tendrils grow down from a blue-violet sky band into a black void, wandering,
-     branching and tapering; gold is caught in the strands; denser clumps gather low.
-     The black gaps between veins are where the eye rests. A soft void keeps the title clear. */
-  const REDS = ["#7d1f26", "#96252c", "#b02c37", "#c43a46", "#d33f4a", "#e0505a", "#e8606a", "#f07a7e"];
-  const GOLDS = ["#c9a94f", "#d6bf75", "#e6d18c", "#a88a3a"];
+  /* ---------- Prism: light moving through a quiet room ----------
+     Slate ground with film grain (rest). Spectral ribbons hook over at the top and fall straight
+     down, glowing, with a faint motion echo. Tie-dye mandalas and soft dye blotches bloom in the
+     "cloth" of the page. A clearing keeps the title calm. */
+  const SPECTRUM = ["#ff3d6e", "#ff8a3d", "#ffd23f", "#3fe08a", "#3fd0e0", "#5b7bff", "#a46bff"];
+  const DYES = ["#a46bff", "#5b7bff", "#3fd0e0", "#ff4fb3", "#ffd23f", "#ff8a3d", "#3fe08a"];
 
   function collage() {
     const host = $("collage");
@@ -67,136 +67,101 @@
     const wide = W > 720;
     host.style.height = `${H}px`;
 
-    let seed = 41;
+    let seed = 77;
     const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
     const pick = arr => arr[Math.floor(rand() * arr.length)];
     const f1 = v => v.toFixed(1);
     const pageRect = el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
-
-    const heroCopy = document.querySelector(".hero-copy");
-    const nav = document.querySelector(".nav");
+    const heroCopy = document.querySelector(".hero-copy"), nav = document.querySelector(".nav");
     const hc = heroCopy ? pageRect(heroCopy) : { x: 0, y: 0, w: 0, h: 0 };
     const nv = nav ? pageRect(nav) : hc;
+    const clear = { x: Math.min(hc.x, nv.x) - 30, y: hc.y - 30, w: Math.max(hc.x + hc.w, nv.x + nv.w) - Math.min(hc.x, nv.x) + 60, h: nv.y + nv.h - hc.y + 60 };
+    const inClear = (x, y, r) => x + r > clear.x && x - r < clear.x + clear.w && y + r > clear.y && y - r < clear.y + clear.h;
 
-    // Sky band: a dome that swells to the right, like the reference.
-    const skyEdge = x => (wide ? 22 : 14) + (wide ? 170 : 70) * Math.pow(x / W, 2.2) + 9 * Math.sin(x / 47) + 5 * Math.sin(x / 13);
-    const sky = [];
-    for (let x = 0; x <= W + 8; x += 8) sky.push(`${x} ${f1(skyEdge(x))}`);
-
-    // Ribbon with tapering width
-    const ribbon = (pts, wFn) => {
-      const L = [], R = [];
-      pts.forEach((p, i) => {
-        const q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)];
-        const tx = q[0] - o[0], ty = q[1] - o[1], tl = Math.hypot(tx, ty) || 1;
-        const w = wFn(i, pts.length) / 2;
-        L.push(`${f1(p[0] - (ty / tl) * w)} ${f1(p[1] + (tx / tl) * w)}`);
-        R.push(`${f1(p[0] + (ty / tl) * w)} ${f1(p[1] - (tx / tl) * w)}`);
-      });
-      return `M${L.join("L")}L${R.reverse().join("L")}Z`;
+    // A ribbon is a candy-cane centreline (hook, then a straight fall) offset into 7 spectral bands.
+    const ribbon = ({ cx, cy, R, band, from = 200, to = 360, bottom = H, echo = 0, wobble = 0 }) => {
+      const centre = [];
+      for (let a = from; a <= to; a += 3) {
+        const t = (a * Math.PI) / 180;
+        centre.push([cx + R * Math.cos(t), cy + R * Math.sin(t)]);
+      }
+      const [ex, ey] = centre[centre.length - 1];
+      for (let y = ey + 8; y <= bottom; y += 14) centre.push([ex + wobble * Math.sin(y / 260), y]);
+      const offsetPath = k => {
+        const pts = centre.map((p, i) => {
+          const q = centre[Math.min(i + 1, centre.length - 1)], o = centre[Math.max(i - 1, 0)];
+          const tx = q[0] - o[0], ty = q[1] - o[1], tl = Math.hypot(tx, ty) || 1;
+          const off = (k - 3) * band;
+          return `${f1(p[0] - (ty / tl) * off)} ${f1(p[1] + (tx / tl) * off)}`;
+        });
+        return `M${pts.join("L")}`;
+      };
+      const paths = SPECTRUM.map((c, k) => `<path d="${offsetPath(k)}" stroke="${c}" stroke-width="${f1(band * 1.15)}"/>`).join("");
+      const echoG = echo ? `<g transform="translate(${echo} ${echo * 0.4})" opacity=".28" filter="url(#soft)">${paths}</g>` : "";
+      return `${echoG}<g filter="url(#bloom)">${paths}</g>`;
     };
 
-    const veins = [], specks = [], beads = [];
-    const hairs = REDS.map(() => []);           // fibres: one path per colour
-    const budget = { n: 0 };
+    const ribbons = [];
+    if (wide) {
+      const cx = Math.max(clear.x + clear.w + 160, W * 0.74);
+      ribbons.push(ribbon({ cx, cy: 230, R: Math.min(130, W * 0.09), band: 15, from: 228, to: 352, echo: 30, wobble: 8 }));
+      ribbons.push(ribbon({ cx: W * 0.5 - 40, cy: clear.y + clear.h + 40, R: 40, band: 5, from: 300, to: 352, wobble: 14 }));
+      const margin = Math.max(0, (W - 1240) / 2) + Math.max(W * 0.04, 16);
+      ribbons.push(ribbon({ cx: margin * 0.5 - 60, cy: clear.y + clear.h - 10, R: 60, band: Math.max(2.5, Math.min(7, margin * 0.07)), from: 270, to: 360, wobble: 4 }));
+    } else {
+      ribbons.push(ribbon({ cx: W - 70, cy: 76, R: 58, band: 4.5, echo: 10, wobble: 2 }));
+      ribbons.push(ribbon({ cx: W * 0.35, cy: 40, R: 40, band: 2.5, from: 190, to: 300, bottom: 140 }));
+    }
 
-    // Veins run on a lattice: down the columns, across the rows, turning at the nodes.
-    const G = wide ? 22 : 18;
-    function grow(x, y, ang, len, w0, depth) {
-      if (budget.n-- <= 0) return;
-      const pts = [[x, y]];
-      x = Math.round(x / G) * G;
-      y = Math.ceil(y / G) * G;
-      pts.push([x, y]);
-      const sub = G / 4;
-      let dir = depth && rand() < 0.6 ? (rand() < 0.5 ? -1 : 1) : 0;   // 0 = down, ±1 = across
-      let run = dir ? 1 + Math.floor(rand() * 3) : 0;
-      let travelled = 0, k = 0;
-      while (travelled < len) {
-        for (let s2 = 0; s2 < 4; s2++) {
-          if (dir === 0) y += sub; else x += dir * sub;
-          const j = (rand() - 0.5) * 1.4;
-          pts.push(dir === 0 ? [x + j, y] : [x, y + j]);
-          if (rand() < 0.3) {
-            const h = 2 + rand() * (3 + w0 * 1.3);
-            const ha = (dir === 0 ? (rand() < 0.5 ? 0 : Math.PI) : (rand() < 0.5 ? Math.PI / 2 : -Math.PI / 2)) + (rand() - 0.5) * 0.5;
-            hairs[Math.floor(rand() * REDS.length)].push(`M${f1(x)} ${f1(y)}l${f1(Math.cos(ha) * h)} ${f1(Math.sin(ha) * h)}`);
-          }
-        }
-        travelled += G; k++;
-        if (x < -G || x > W + G || y > H + G) break;
-        if (rand() < 0.12) specks.push([x, y, 1 + rand() * 1.4]);                 // gold caught at the nodes
-        if (rand() < 0.035 && w0 > 2) beads.push([x, y, w0 * (0.6 + rand() * 0.7)]);
-        if (dir === 0) { if (rand() < 0.17) { dir = rand() < 0.5 ? -1 : 1; run = 1 + Math.floor(rand() * 3); } }
-        else if (--run <= 0) dir = 0;
-        if (depth < 3 && k > 2 && rand() < 0.07) grow(x, y, 0, (len - travelled) * (0.3 + rand() * 0.5), w0 * 0.6, depth + 1);
+    // Tie-dye mandalas: concentric dashed rings and radiating spokes.
+    const mandalas = [];
+    const nM = Math.max(6, Math.round((W * H) / (wide ? 190000 : 120000)));
+    for (let i = 0; i < nM; i++) {
+      const r = (wide ? 50 : 34) + rand() * (wide ? 120 : 70);
+      const x = rand() * W, y = (0.12 + rand() * 0.88) * H;
+      if (inClear(x, y, r * 0.8)) continue;
+      const rings = 4 + Math.floor(rand() * 5);
+      const pal = [pick(DYES), pick(DYES), pick(DYES)];
+      let g = `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(rand() * 360)})" opacity="${(0.55 + rand() * 0.35).toFixed(2)}">`;
+      g += `<circle r="${f1(r)}" fill="url(#dye${i % 3})"/>`;
+      for (let k = 1; k <= rings; k++) {
+        const rr = (r * k) / rings;
+        g += `<circle r="${f1(rr)}" fill="none" stroke="${pal[k % 3]}" stroke-width="${f1(1 + rand() * 2.6)}" stroke-dasharray="${f1(2 + rand() * 10)} ${f1(2 + rand() * 6)}"/>`;
       }
-      if (pts.length < 6) return;
-      const pulse = rand() * 6;
-      veins.push({
-        d: ribbon(pts, (i, m) => Math.max(0.5, w0 * (1 - (i / m) * 0.8) * (0.85 + 0.25 * Math.sin(i * 0.25 + pulse)))),
-        c: pick(REDS),
-        o: depth ? 0.75 + rand() * 0.25 : 0.85 + rand() * 0.15
-      });
+      const spokes = 18 + Math.floor(rand() * 30);
+      let d = "";
+      for (let k = 0; k < spokes; k++) {
+        const t = (k / spokes) * Math.PI * 2, r0 = r * 0.18;
+        d += `M${f1(Math.cos(t) * r0)} ${f1(Math.sin(t) * r0)}L${f1(Math.cos(t) * r)} ${f1(Math.sin(t) * r)}`;
+      }
+      g += `<path d="${d}" stroke="${pal[0]}" stroke-width=".8" opacity=".7"/><circle r="${f1(r * 0.1)}" fill="${pal[1]}"/></g>`;
+      mandalas.push(g);
     }
 
-    // 1. Curtain from the sky: many roots along the dome edge.
-    const roots = Math.round(W / (wide ? 6 : 7));
-    budget.n = wide ? 1100 : 450;
-    for (let i = 0; i < roots; i++) {
-      const x = (i + rand()) * (W / roots);
-      const reach = Math.pow(rand(), 1.4);                       // most short, some drip far
-      budget.n = wide ? 7 : 5;                                   // each root gets its own allowance
-      grow(x, skyEdge(x) - 4, Math.PI / 2 + (rand() - 0.5) * 0.5, 80 + reach * H * 0.85, 1.6 + Math.pow(rand(), 1.5) * (wide ? 10 : 6), 0);
+    // Soft dye blotches, like the mottled suit fabric.
+    const blots = [];
+    const nB = Math.round((W * H) / 60000);
+    for (let i = 0; i < nB; i++) {
+      const x = rand() * W, y = (0.1 + rand() * 0.9) * H, r = 40 + rand() * 120;
+      if (inClear(x, y, r * 0.5)) continue;
+      blots.push(`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r)}" ry="${f1(r * (0.5 + rand() * 0.5))}" fill="${pick(DYES)}" opacity="${(0.12 + rand() * 0.16).toFixed(2)}"/>`);
     }
-    // 2. Clumps lower down: knots of short tendrils, denser toward the bottom.
-    const knots = Math.round((W * H) / (wide ? 26000 : 22000));
-    budget.n = wide ? 1400 : 600;
-    for (let k = 0; k < knots; k++) {
-      const kx = rand() * W, ky = H * (0.25 + Math.pow(rand(), 0.6) * 0.75);
-      const n = 5 + Math.floor(rand() * 8);
-      budget.n = n * 3;
-      for (let j = 0; j < n; j++) grow(kx + (rand() - 0.5) * 70, ky + (rand() - 0.5) * 50, Math.PI / 2 + (rand() - 0.5) * 1.8, 30 + rand() * 200, 1.4 + rand() * 6, 1);
-    }
-    // 3. Dust: gold and red cells drifting in the void.
-    const dust = Math.round((W * H) / 1500);
-    for (let i = 0; i < dust; i++) {
-      const y = Math.pow(rand(), 0.8) * H;
-      const snap = rand() < 0.5;
-      specks.push(snap ? [Math.round(rand() * W / G) * G, Math.round(y / G) * G, 0.6 + rand() * 1.2, true] : [rand() * W, y, 0.4 + rand() * 1.4, rand() < 0.55]);
-    }
-
-    // Faint lattice the veins grow along; every fourth line a little stronger.
-    let lattice = "", latticeMajor = "";
-    for (let gx = 0, i = 0; gx <= W; gx += G, i++) (i % 4 ? (lattice += `M${gx} 0V${H}`) : (latticeMajor += `M${gx} 0V${H}`));
-    for (let gy = 0, i = 0; gy <= H; gy += G, i++) (i % 4 ? (lattice += `M0 ${gy}H${W}`) : (latticeMajor += `M0 ${gy}H${W}`));
-
-    // The void: a soft dark pool behind the title and nav.
-    const vx0 = Math.min(hc.x, nv.x) - 40, vy0 = hc.y - 40, vx1 = Math.max(hc.x + hc.w, nv.x + nv.w) + 60, vy1 = nv.y + nv.h + 40;
-    const voidEl = `<rect x="${f1(vx0)}" y="${f1(vy0)}" width="${f1(vx1 - vx0)}" height="${f1(vy1 - vy0)}" rx="80" fill="#070404" opacity=".9" filter="url(#feather)"/>`;
 
     host.innerHTML =
       `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
         `<defs>` +
-          `<linearGradient id="skyg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3f9a"/><stop offset=".55" stop-color="#5a5ec8"/><stop offset="1" stop-color="#8a9ae0"/></linearGradient>` +
-          `<pattern id="skytex" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#fff" opacity=".35"/><circle cx="5.5" cy="5" r=".6" fill="#d6bf75" opacity=".6"/></pattern>` +
-          `<filter id="glow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` +
-          `<filter id="feather" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="34"/></filter>` +
+          `<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0"/></filter>` +
+          `<filter id="bloom" x="-30%" y="-8%" width="160%" height="116%"><feGaussianBlur stdDeviation="26" result="h"/><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="c"/><feComponentTransfer in="h" result="h2"><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode in="h2"/><feMergeNode in="b"/><feMergeNode in="c"/></feMerge></filter>` +
+          `<filter id="soft" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="10"/></filter>` +
+          `<filter id="blot" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="34"/></filter>` +
+          [0, 1, 2].map(i => `<radialGradient id="dye${i}"><stop offset="0" stop-color="${DYES[(i * 2) % 7]}" stop-opacity=".55"/><stop offset=".6" stop-color="${DYES[(i * 2 + 3) % 7]}" stop-opacity=".25"/><stop offset="1" stop-color="${DYES[(i * 2 + 5) % 7]}" stop-opacity="0"/></radialGradient>`).join("") +
         `</defs>` +
-        `<path d="M0 0L${sky.join("L")}L${W + 8} 0Z" fill="url(#skyg)"/>` +
-        `<path d="M0 0L${sky.join("L")}L${W + 8} 0Z" fill="url(#skytex)"/>` +
-        `<path d="${lattice}" stroke="#96252c" stroke-width=".6" opacity=".16" fill="none"/>` +
-        `<path d="${latticeMajor}" stroke="#c43a46" stroke-width=".8" opacity=".2" fill="none"/>` +
-        `<g filter="url(#glow)">` +
-          veins.map(v => `<path d="${v.d}" fill="${v.c}" opacity="${v.o.toFixed(2)}"/>`).join("") +
-          beads.map(([x, y, r]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${pick(REDS)}"/>`).join("") +
-        `</g>` +
-        hairs.map((h, i) => h.length ? `<path d="${h.join("")}" stroke="${REDS[i]}" stroke-width="${i % 2 ? 0.8 : 1.3}" stroke-linecap="round" opacity=".8"/>` : "").join("") +
-        specks.map(([x, y, r, gold]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${gold === false ? pick(REDS) : pick(GOLDS)}" opacity="${(0.55 + rand() * 0.45).toFixed(2)}"/>`).join("") +
-        voidEl +
+        `<g filter="url(#blot)" style="mix-blend-mode:screen">${blots.join("")}</g>` +
+        `<g style="mix-blend-mode:screen">${mandalas.join("")}</g>` +
+        `<g fill="none" stroke-linecap="round" style="mix-blend-mode:screen">${ribbons.join("")}</g>` +
+        `<rect width="${W}" height="${H}" filter="url(#grain)" opacity=".07"/>` +
       `</svg>`;
 
-    // Panels take the tint of the stratum they sit in.
     document.querySelectorAll(".panel, .kpi-card, .takeaway").forEach(el => {
       const r = el.getBoundingClientRect();
       const t = (r.top + scrollY + r.height / 2) / H;
