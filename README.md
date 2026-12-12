@@ -1,5 +1,7 @@
 # Higher Education Risk & Control Dashboard (RCSA · COSO · ISO 31000)
 
+<a href="https://amandapacchacommunity.github.io/resume2026/portfolio.html"><img src="assets/amanda-paccha-mark.svg" alt="Amanda Paccha logo" width="24" height="24" align="absmiddle"></a> by [Amanda Paccha](https://amandapacchacommunity.github.io/resume2026/portfolio.html). See more of my work in the [portfolio](https://amandapacchacommunity.github.io/resume2026/portfolio.html).
+
 A synthetic, portfolio-safe demonstration of a Risk & Control Self-Assessment (RCSA) program for a decentralized higher education institution, aligned to the COSO Internal Control framework and informed by ISO 31000.
 
 **Live site:** https://amandapacchacommunity.github.io/higher-education-erm-dashboard/
